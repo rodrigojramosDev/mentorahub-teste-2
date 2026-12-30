@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self';">
+  <title>MentoraHub | Painel Admin Offline</title>
+  <style>
+    :root {
+      --bg: #071320;
+      --surface: #0F2740;
+      --surface-2: #163352;
+      --border: rgba(244, 162, 97, 0.28);
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+      --accent: #10B981;
+      --gold: #F4A261;
+      --danger: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 14px 60px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0B1F33 0%, #163A5F 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; }
+    header p { font-size: 0.85rem; color: var(--muted); }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #34D399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #071320;
+      border-color: var(--gold);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 22px;
+      display: none;
+    }
+    .panel.active { display: block; }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 6px; }
+    .panel .desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-gold { background: var(--gold); color: #071320; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.18); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.35); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .field input, .field textarea, .field select {
+      background: #071320;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .item-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .item-card.pendente { border-left-color: var(--gold); }
+    .item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6EE7B7;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>MentoraHub • Painel Admin Offline</h1>
+        <p>Edite doações e cards sem mexer em código. Zero servidor, zero coleta de dados.</p>
+      </div>
+      <span class="badge">Static-First • 100% Local</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="transparencia">1. Painel de Transparência</button>
+      <button class="tab-btn" data-tab="professores">2. Professores / Apoiadores</button>
+      <button class="tab-btn" data-tab="alunos">3. Alunos / Testemunhos</button>
+    </div>
+
+    <!-- ABA TRANSPARÊNCIA -->
+    <section class="panel active" id="panel-transparencia">
+      <h2>Transparência Social</h2>
+      <p class="desc">Carregue o arquivo <code>data/transparencia.json</code>, atualize os números e baixe o arquivo pronto para subir no GitHub.</p>
+
+      <div class="toolbar">
+        <button class="btn btn-ghost" type="button" id="btn-load-transp-auto">Carregar do site</button>
+        <label class="btn btn-ghost" for="file-transp">Abrir JSON do PC</label>
+        <input type="file" id="file-transp" accept=".json">
+        <button class="btn btn-primary" type="button" id="btn-download-transp">Baixar transparencia.json</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="tr-data">Última atualização</label>
+          <input type="date" id="tr-data">
+        </div>
+        <div class="field">
+          <label for="tr-period">Periodicidade / Nota</label>
+          <input type="text" id="tr-period" placeholder="Ex.: Atualização quinzenal...">
+        </div>
+      </div>
+
+      <div id="tr-indicadores"></div>
+      <div class="status-msg" id="msg-transp"></div>
+    </section>
+
+    <!-- ABA PROFESSORES -->
+    <section class="panel" id="panel-professores">
+      <h2>Corpo Docente e Apoiadores</h2>
+      <p class="desc">Apenas cards com status <strong>"ativo"</strong> aparecem no carrossel público. Altere e baixe <code>comunidade.json</code>.</p>
+
+      <div class="toolbar">
+        <button class="btn btn-ghost" type="button" id="btn-load-com-auto">Carregar do site</button>
+        <label class="btn btn-ghost" for="file-com">Abrir comunidade.json</label>
+        <input type="file" id="file-com" accept=".json">
+        <button class="btn btn-gold" type="button" id="btn-add-prof">+ Novo Apoiador</button>
+        <button class="btn btn-primary" type="button" id="btn-download-com">Baixar comunidade.json</button>
+      </div>
+
+      <div id="lista-professores"></div>
+      <div class="status-msg" id="msg-prof"></div>
+    </section>
+
+    <!-- ABA ALUNOS -->
+    <section class="panel" id="panel-alunos">
+      <h2>Testemunhos de Alunos</h2>
+      <p class="desc">Gerencie os alunos exibidos no carrossel. As alterações compartilham o mesmo arquivo <code>comunidade.json</code>.</p>
+
+      <div class="toolbar">
+        <button class="btn btn-gold" type="button" id="btn-add-aluno">+ Novo Aluno</button>
+        <button class="btn btn-primary" type="button" id="btn-download-com-2">Baixar comunidade.json</button>
+      </div>
+
+      <div id="lista-alunos"></div>
+      <div class="status-msg" id="msg-aluno"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let transpData = {
+        ultima_atualizacao: new Date().toISOString().slice(0, 10),
+        periodicidade: 'Atualização quinzenal pela equipe de acolhimento',
+        ponto_coleta: {
+          nome: 'Unidade SENAI Tijuca',
+          endereco: 'Rua Morais e Silva, 53 - Rio de Janeiro / RJ',
+          horarios: 'Segunda a Quinta-feira, das 18h às 20h',
+          responsavel: 'Rodrigo de Jesus Ramos (Idealizador do MentoraHub)',
+          maps_url: 'https://maps.google.com/?q=Rua+Morais+e+Silva+53+Tijuca+Rio+de+Janeiro'
+        },
+        indicadores: [
+          { id: 'vestuario', label: 'Vestuário & Calçados', valor: 487, unidade: 'unid.', icone: 'shirt' },
+          { id: 'alimentos', label: 'Alimentos', valor: 634, unidade: 'kg', icone: 'utensils' },
+          { id: 'livros', label: 'Livros & Didáticos', valor: 19, unidade: 'unid.', icone: 'book' },
+          { id: 'remedios', label: 'Medicamentos', valor: 1279, unidade: 'comprimidos', icone: 'pills' }
+        ]
+      };
+
+      let comData = { professores: [], alunos: [] };
+
+      function showMsg(id, text) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 4000);
+      }
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+      function downloadJSON(filename, obj) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // Abas
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Render Transparência
+      function renderTransp() {
+        document.getElementById('tr-data').value = transpData.ultima_atualizacao || '';
+        document.getElementById('tr-period').value = transpData.periodicidade || '';
+        const box = document.getElementById('tr-indicadores');
+        box.innerHTML = '';
+
+        (transpData.indicadores || []).forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div class="grid-2">
+              <div class="field">
+                <label>Nome do indicador</label>
+                <input type="text" data-idx="${idx}" data-key="label" value="${esc(item.label)}">
+              </div>
+              <div class="field">
+                <label>Quantidade</label>
+                <input type="number" data-idx="${idx}" data-key="valor" value="${esc(item.valor ?? 0)}">
+              </div>
+              <div class="field">
+                <label>Unidade</label>
+                <input type="text" data-idx="${idx}" data-key="unidade" value="${esc(item.unidade)}">
+              </div>
+            </div>
+          `;
+          box.appendChild(card);
+        });
+
+        box.querySelectorAll('input').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.dataset.idx);
+            const key = inp.dataset.key;
+            transpData.indicadores[idx][key] = key === 'valor' ? Number(inp.value) : inp.value;
+          });
+        });
+      }
+
+      document.getElementById('tr-data').addEventListener('input', (e) => {
+        transpData.ultima_atualizacao = e.target.value;
+      });
+      document.getElementById('tr-period').addEventListener('input', (e) => {
+        transpData.periodicidade = e.target.value;
+      });
+
+      // Render Comunidade
+      function renderGrupo(tipo, containerId) {
+        const box = document.getElementById(containerId);
+        box.innerHTML = '';
+        const lista = comData[tipo] || [];
+
+        lista.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'item-card ' + (p.status === 'pendente' ? 'pendente' : '');
+
+          const header = document.createElement('div');
+          header.className = 'item-header';
+          const title = document.createElement('strong');
+          title.textContent = p.nome || 'Sem nome';
+
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.gap = '8px';
+
+          const statusSel = document.createElement('select');
+          statusSel.innerHTML = `
+            <option value="ativo" ${p.status === 'ativo' ? 'selected' : ''}>ativo (visível)</option>
+            <option value="pendente" ${p.status !== 'ativo' ? 'selected' : ''}>pendente (oculto)</option>
+          `;
+          statusSel.addEventListener('change', () => {
+            comData[tipo][idx].status = statusSel.value;
+            card.className = 'item-card ' + (statusSel.value === 'pendente' ? 'pendente' : '');
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = 'Remover';
+          delBtn.addEventListener('click', () => {
+            comData[tipo].splice(idx, 1);
+            renderGrupo(tipo, containerId);
+          });
+
+          actions.appendChild(statusSel);
+          actions.appendChild(delBtn);
+          header.appendChild(title);
+          header.appendChild(actions);
+          card.appendChild(header);
+
+          const fields = document.createElement('div');
+          fields.innerHTML = `
+            <div class="grid-2">
+              <div class="field"><label>Nome</label><input type="text" data-key="nome" value="${esc(p.nome)}"></div>
+              <div class="field"><label>Papel / Curso</label><input type="text" data-key="papel" value="${esc(p.papel)}"></div>
+            </div>
+            <div class="field"><label>Frase / Depoimento</label><textarea data-key="frase">${esc(p.frase)}</textarea></div>
+            <div class="grid-2">
+              <div class="field"><label>LinkedIn URL</label><input type="url" data-key="linkedin" value="${esc(p.linkedin)}"></div>
+              <div class="field"><label>ID da Foto no Drive (opcional)</label><input type="text" data-key="foto_fallback_drive_id" value="${esc(p.foto_fallback_drive_id)}"></div>
+            </div>
+          `;
+          fields.querySelectorAll('input, textarea').forEach((inp) => {
+            inp.addEventListener('input', () => {
+              comData[tipo][idx][inp.dataset.key] = inp.value;
+              if (inp.dataset.key === 'nome') title.textContent = inp.value || 'Sem nome';
+            });
+          });
+          card.appendChild(fields);
+          box.appendChild(card);
+        });
+      }
+
+      // Ações de arquivo
+      document.getElementById('btn-load-transp-auto').addEventListener('click', async () => {
+        try {
+          const res = await fetch('./data/transparencia.json');
+          transpData = await res.json();
+          renderTransp();
+          showMsg('msg-transp', 'transparencia.json carregado com sucesso!');
+        } catch {
+          showMsg('msg-transp', 'Use "Abrir JSON do PC" para selecionar o arquivo.');
+        }
+      });
+
+      document.getElementById('file-transp').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          transpData = JSON.parse(reader.result);
+          renderTransp();
+          showMsg('msg-transp', 'Arquivo local carregado!');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-load-com-auto').addEventListener('click', async () => {
+        try {
+          const res = await fetch('./data/comunidade.json');
+          comData = await res.json();
+          renderGrupo('professores', 'lista-professores');
+          renderGrupo('alunos', 'lista-alunos');
+          showMsg('msg-prof', 'comunidade.json carregado com sucesso!');
+        } catch {
+          showMsg('msg-prof', 'Use "Abrir comunidade.json" para selecionar o arquivo.');
+        }
+      });
+
+      document.getElementById('file-com').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          comData = JSON.parse(reader.result);
+          renderGrupo('professores', 'lista-professores');
+          renderGrupo('alunos', 'lista-alunos');
+          showMsg('msg-prof', 'Arquivo local carregado!');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-add-prof').addEventListener('click', () => {
+        comData.professores.unshift({ nome: '', papel: 'Articulador & Professor', frase: '', linkedin: '', foto: '', foto_fallback_drive_id: '', status: 'ativo' });
+        renderGrupo('professores', 'lista-professores');
+      });
+
+      document.getElementById('btn-add-aluno').addEventListener('click', () => {
+        comData.alunos.unshift({ nome: '', papel: 'Aluno', frase: '', linkedin: '', foto: '', foto_fallback_drive_id: '', status: 'ativo' });
+        renderGrupo('alunos', 'lista-alunos');
+      });
+
+      document.getElementById('btn-download-transp').addEventListener('click', () => {
+        downloadJSON('transparencia.json', transpData);
+        showMsg('msg-transp', 'transparencia.json baixado! Suba na pasta data/ do GitHub.');
+      });
+
+      function baixarCom() {
+        downloadJSON('comunidade.json', comData);
+        showMsg('msg-prof', 'comunidade.json baixado! Suba na pasta data/ do GitHub.');
+        showMsg('msg-aluno', 'comunidade.json baixado! Suba na pasta data/ do GitHub.');
+      }
+      document.getElementById('btn-download-com').addEventListener('click', baixarCom);
+      document.getElementById('btn-download-com-2').addEventListener('click', baixarCom);
+
+      // Inicialização
+      renderTransp();
+      renderGrupo('professores', 'lista-professores');
+      renderGrupo('alunos', 'lista-alunos');
+    })();
+  </script>
+</body>
+</html>
